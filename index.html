@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moment 2</title>
+</head>
+<body>
+    
+    <h1>Test</h1>
+
+    <script>
+        const url = "https://bck-mom2-api.netlify.app:8000/api/jobs"; 
+        getData();
+
+        async function getData() {
+            try {
+                const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify(jobs),
+            });
+
+                if(!response) throw new Error(`HTTP-error. Status: ${response.status}`);
+
+                const data = await response.json();
+
+                console.table(data.rows); //ta bort rows??
+            } catch(error) {
+                console.error("Fel vid hämtning av data: ", error);
+            }
+        }
+
+        async function createJob(companyName, jobTitle, endDate, description) {
+            let jobs = {
+                companyName: companyName,
+                jobTitle: jobTitle,
+                endDate: endDate,
+                description: description
+            }
+
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(jobs),
+            });
+
+            const data = await response.json();
+            console.log(data);
+        }
+
+    </script>
+</body>
+</html>
