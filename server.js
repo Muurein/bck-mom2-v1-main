@@ -12,9 +12,9 @@ app.use(express.static("public"));
 app.use(express.urlencoded( {extended: true } ));
 app.use(express.json());
 app.use(cors({
-    origin: "http://127.0.0.1:8000/api/jobs",
-    methods: "GET,POST,PUT,DELETE",
-    credentials: true,
+    origin: "*",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    //credentials: true,
 }));
 
 //ansluter till databasen
@@ -57,12 +57,8 @@ app.get("/api/jobs", (req, res) => {
              return;
         }
 
-        //om det inte finns några jobb
-        if(results.length === 0) {
-            res.status(404).json( {message: "Inga jobb hittade"} );
-        } else {
-            res.json(results.rows);
-        }
+        res.json(results.rows);
+
     });
 });
 
@@ -93,7 +89,12 @@ app.post("/api/jobs", (req, res) => {
         errors.https_response.message = "Bad request";
         errors.https_response.detail = "400";
 
-        res.status(400).json(errors);
+        // res.status(400).json(errors);
+        if (!companyName || !jobTitle || !endDate || !description) {
+            return res.status(400).json({
+                message: "Fyll i alla fält"
+            });
+        }
 
         //returnerar för att avsluta funktionen om inget går fel
         return;
